@@ -1,6 +1,6 @@
 <?xml version="1.0"?>
 <launch>
-  <arg name="initial_pose" default="[0.0, 0.0, 0.0, 0.0, 1.57, 0.0]" />
+  <arg name="initial_pose" default="[-0.400, 0.290, 0.000,0.000, -0.000, 1.571]" />
   <arg name="max_iteration" default="100" />
   <arg name="transform_epsilon" default="1e-9" />
   <arg name="max_coorespondence_distance" default="0.05" />

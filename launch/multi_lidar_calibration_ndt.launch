@@ -1,0 +1,62 @@
+<?xml version="1.0"?>
+<launch>
+  <!-- ============================================================
+       多激光雷达 NDT 标定节点 - Launch 文件
+       功能：使用 NDT 算法标定两个激光雷达之间的外参
+       ============================================================ -->
+
+  <!-- ===== 可调参数（修改这里即可） ===== -->
+  
+  <!-- 初始猜测： [x, y, z, roll, pitch, yaw] -->
+  <!-- 根据之前的 tf_echo 结果：left 相对于 front 的位置 -->
+  <arg name="initial_pose" default="[-0.400, 0.290, 0.000, 0.000, -0.000, 1.571]" />
+  
+  <!-- 体素滤波尺寸（降采样） -->
+  <arg name="leaf_size" default="0.2" />
+  
+  <!-- NDT 最大迭代次数 -->
+  <arg name="max_iteration" default="10" />
+  
+  <!-- NDT 变换收敛阈值 -->
+  <arg name="transform_epsilon" default="0.001" />
+  
+  <!-- NDT 步长 -->
+  <arg name="step_size" default="0.05" />
+  
+  <!-- NDT 网格分辨率 -->
+  <arg name="resolution" default="0.5" />
+  
+  <!-- 输入点云话题名称 -->
+  <arg name="input_source_pointcloud" default="/front_rslidar_points" />
+  <arg name="input_target_pointcloud" default="/left_rslidar_points" />
+
+  <!-- ===== 启动节点 ===== -->
+  <node pkg="multi_lidar_calibration" 
+        name="multi_lidar_calibration_ndt_node" 
+        type="multi_lidar_calibration_ndt_node" 
+        output="screen">
+    
+    <!-- 
+      标定参数：使用 <param> 直接传递数组
+      格式：[x, y, z, roll, pitch, yaw]
+      注意：数字之间用逗号分隔，整个数组用方括号括起来
+    -->
+    <param name="initial_pose" value="$(arg initial_pose)" />
+    
+    <!-- NDT 算法参数 -->
+    <param name="leaf_size" value="$(arg leaf_size)" />
+    <param name="max_iteration" value="$(arg max_iteration)" />
+    <param name="transform_epsilon" value="$(arg transform_epsilon)" />
+    <param name="step_size" value="$(arg step_size)" />
+    <param name="resolution" value="$(arg resolution)" />
+    
+    <!-- 
+      话题重映射：将节点的 ~input/source_pointcloud 和 ~input/target_pointcloud 
+      映射到实际的话题名称
+    -->
+    <remap from="~input/source_pointcloud" to="$(arg input_source_pointcloud)" />
+    <remap from="~input/target_pointcloud" to="$(arg input_target_pointcloud)" />
+    
+  </node>
+
+</launch>

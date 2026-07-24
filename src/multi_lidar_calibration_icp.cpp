@@ -42,9 +42,7 @@ MultiLidarCalibrationIcp::MultiLidarCalibrationIcp()
       .matrix();
   std::cout << "initial guess: " << std::endl << current_transform_mtraix_ << std::endl;
 
-  // tf2 broadcaster
-  tf_broadcaster_ = std::make_unique<tf2_ros::TransformBroadcaster>();
-
+  // tf broadcaster
   sync_.registerCallback(std::bind(
     &MultiLidarCalibrationIcp::callbackLidars, this, std::placeholders::_1,
     std::placeholders::_2));
@@ -88,23 +86,18 @@ void MultiLidarCalibrationIcp::callbackLidars(
     Eigen::Matrix3f rotation_matrix = current_transform_mtraix_.block(0, 0, 3, 3);
     Eigen::Vector3f translation_vector = current_transform_mtraix_.block(0, 3, 3, 1);
     std::cout << "This transformation can be replicated using:" << std::endl;
-    std::cout << "rosrun tf2_ros static_transform_publisher " << translation_vector.transpose()
+    std::cout << "rosrun tf static_transform_publisher " << translation_vector.transpose()
               << " " << rotation_matrix.eulerAngles(2,1,0).transpose() << " " << point_1->header.frame_id.c_str() 
               << " " << point_2->header.frame_id.c_str() << std::endl;
 
     Eigen::Quaternionf q(rotation_matrix);
-    geometry_msgs::TransformStamped t;
-    t.header.stamp = point_1->header.stamp;
-    t.header.frame_id = point_1->header.frame_id;
-    t.child_frame_id = point_2->header.frame_id;
-    t.transform.translation.x = translation_vector[0];
-    t.transform.translation.y = translation_vector[1];
-    t.transform.translation.z = translation_vector[2];
-    t.transform.rotation.x = q.x();
-    t.transform.rotation.y = q.y();
-    t.transform.rotation.z = q.z();
-    t.transform.rotation.w = q.w();
-    tf_broadcaster_->sendTransform(t);
+    tf::Vector3 origin(translation_vector[0], translation_vector[1], translation_vector[2]);
+    tf::Quaternion rotation(q.x(), q.y(), q.z(), q.w());
+    tf_broadcaster_.sendTransform(tf::StampedTransform(
+      tf::Transform(rotation, origin),
+      point_1->header.stamp,
+      point_1->header.frame_id,
+      point_2->header.frame_id));
   }
 }
 

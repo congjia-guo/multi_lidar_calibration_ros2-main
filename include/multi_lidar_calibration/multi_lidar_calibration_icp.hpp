@@ -11,9 +11,9 @@
 #include <message_filters/synchronizer.h>
 
 #include <sensor_msgs/PointCloud2.h>
-#include <geometry_msgs/TransformStamped.h>
 
-#include <tf2_ros/transform_broadcaster.h>
+#include <tf/transform_broadcaster.h>
+#include <tf/transform_datatypes.h>
 
 #include <Eigen/Core>
 #include <Eigen/Dense>
@@ -64,8 +64,8 @@ private:
   // transform matrix
   Eigen::Matrix4f current_transform_mtraix_;
 
-  // tf2
-  std::unique_ptr<tf2_ros::TransformBroadcaster> tf_broadcaster_;
+  // tf
+  tf::TransformBroadcaster tf_broadcaster_;
 
   typedef message_filters::sync_policies::ApproximateTime<
     sensor_msgs::PointCloud2, sensor_msgs::PointCloud2>

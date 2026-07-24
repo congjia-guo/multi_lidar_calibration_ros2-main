@@ -4,18 +4,16 @@ project(multi_lidar_calibration)
 find_package(catkin REQUIRED COMPONENTS
   roscpp
   sensor_msgs
-  geometry_msgs
   pcl_conversions
   pcl_ros
-  tf2
-  tf2_ros
+  tf
   message_filters
 )
 
 catkin_package(
   INCLUDE_DIRS include
   LIBRARIES multi_lidar_calibration_icp multi_lidar_calibration_ndt
-  CATKIN_DEPENDS roscpp sensor_msgs geometry_msgs pcl_conversions pcl_ros tf2 tf2_ros message_filters
+  CATKIN_DEPENDS roscpp sensor_msgs pcl_conversions pcl_ros tf message_filters
 )
 
 include_directories(
