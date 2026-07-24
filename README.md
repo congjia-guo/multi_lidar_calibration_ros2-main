@@ -1,8 +1,8 @@
 # multi lidar calibration icp
 
 ## overview
-- This ROS2 node of LiDAR 2 LiDAR extrinsic calibration.
-- This ROS2 node is an implementation of [PCL regstration](https://pcl.readthedocs.io/projects/tutorials/en/latest/registration_api.html#registration-api) that using [ICP](https://www.google.com/url?sa=t&rct=j&q=&esrc=s&source=web&cd=&cad=rja&uact=8&ved=2ahUKEwiP7u7YqNP-AhVMCd4KHc61CJYQFnoECA8QAQ&url=https%3A%2F%2Fen.wikipedia.org%2Fwiki%2FIterative_closest_point&usg=AOvVaw0QHlhbU9_wC-E-cE_v13nG) and [NDT]https://en.wikipedia.org/wiki/Normal_distributions_transform#:~:text=The%20normal%20distributions%20transform%20(NDT,working%20at%20University%20of%20Tübingen.).
+- This ROS1 node of LiDAR 2 LiDAR extrinsic calibration.
+- This ROS1 node is an implementation of [PCL regstration](https://pcl.readthedocs.io/projects/tutorials/en/latest/registration_api.html#registration-api) that using [ICP](https://www.google.com/url?sa=t&rct=j&q=&esrc=s&source=web&cd=&cad=rja&uact=8&ved=2ahUKEwiP7u7YqNP-AhVMCd4KHc61CJYQFnoECA8QAQ&url=https%3A%2F%2Fen.wikipedia.org%2Fwiki%2FIterative_closest_point&usg=AOvVaw0QHlhbU9_wC-E-cE_v13nG) and [NDT]https://en.wikipedia.org/wiki/Normal_distributions_transform#:~:text=The%20normal%20distributions%20transform%20(NDT,working%20at%20University%20of%20Tübingen.).
 - Thanks [https://github.com/wutaoo] for this inspiration [multi_lidar_calibration](https://github.com/wutaoo/multi_lidar_calibration).
 
 ## parameters
@@ -42,7 +42,7 @@
 > if you have already installed Autoware.core/universe in your machine, you do not have to install these libraries below.
 
 - Ubuntu 22.04
-- [ROS2 Humble](https://docs.ros.org/en/humble/index.html)
+- [ROS1 Noetic](http://wiki.ros.org/noetic)
 - [PCL library](https://pointclouds.org)
 - [pcl_ros](http://wiki.ros.org/pcl_ros)
 - [tf2](https://docs.ros.org/en/foxy/Tutorials/Intermediate/Tf2/Tf2-Main.html)
@@ -60,18 +60,18 @@ git clone https://github.com/pixmoving-moveit/multi_lidar_calibration_ros2.git
 
 ```shell
 cd calibration_ws
-colcon build
+catkin_make
 ```
 
 ### Calibrate Multiple LiDARs
 
-1. launch the ROS2 driver of multiple LiDARs
+1. launch the ROS1 driver of multiple LiDARs
 2. replace the `source_pointcloud` and `target_pointcloud` with you pointcloud topics parameters in the launch file.
 3. launch calibrating program by executing the command below
 ```shell
-ros2 launch multi_lidar_calibration multi_lidar_calibration_ndt.launch.xml
+roslaunch multi_lidar_calibration multi_lidar_calibration_ndt.launch.xml
 ```
-4. you can see the calibration result in rviz2 as well as in the terminal.
+4. you can see the calibration result in rviz as well as in the terminal.
 
 ![lidar2lidar](./images/lidar2lidar.gif)
 

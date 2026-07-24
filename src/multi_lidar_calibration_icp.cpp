@@ -6,22 +6,22 @@ namespace multi_lidar_calibration_icp
 {
 
 MultiLidarCalibrationIcp::MultiLidarCalibrationIcp()
-: Node("multi_lidar_calibration_icp"),
-  pointcloud_source_sub_(this, "~/input/source_pointcloud", rmw_qos_profile_sensor_data),
-  pointcloud_target_sub_(this, "~/input/target_pointcloud", rmw_qos_profile_sensor_data),
+: pnh_("~"),
+  pointcloud_source_sub_(pnh_, "input/source_pointcloud", 10),
+  pointcloud_target_sub_(pnh_, "input/target_pointcloud", 10),
   sync_(SyncPolicy(10), pointcloud_source_sub_, pointcloud_target_sub_)
 {
-  sync_.setMaxIntervalDuration(rclcpp::Duration(1, 0));
+  sync_.setMaxIntervalDuration(ros::Duration(1.0));
   // initialize parameters of node
-  param_.initial_pose =
-    declare_parameter<std::vector<double>>("initial_pose", {0.0, 0.0, 0.0, 0.0, 1.57, 0.0});
-  param_.max_iteration = declare_parameter<int>("max_iteration", 100);
-  param_.transform_epsilon = declare_parameter<double>("transform_epsilon", 1e-9);
-  param_.max_coorespondence_distance =
-    declare_parameter<double>("max_coorespondence_distance", 0.05);
-  param_.euclidean_fitness_epsilon = declare_parameter<double>("euclidean_fitness_epsilon", 1.0);
-  param_.ransac_outlier_rejection_threshold =
-    declare_parameter<double>("ransac_outlier_rejection_threshold", 1.5);
+  if (!pnh_.getParam("initial_pose", param_.initial_pose)) {
+    param_.initial_pose = {0.0, 0.0, 0.0, 0.0, 1.57, 0.0};
+  }
+  pnh_.param("max_iteration", param_.max_iteration, 100);
+  pnh_.param("transform_epsilon", param_.transform_epsilon, 1e-9);
+  pnh_.param("max_coorespondence_distance", param_.max_coorespondence_distance, 0.05);
+  pnh_.param("euclidean_fitness_epsilon", param_.euclidean_fitness_epsilon, 1.0);
+  pnh_.param(
+    "ransac_outlier_rejection_threshold", param_.ransac_outlier_rejection_threshold, 1.5);
 
   approximate_voxel_filter_.setLeafSize(0.2, 0.2, 0.2);
   
@@ -43,7 +43,7 @@ MultiLidarCalibrationIcp::MultiLidarCalibrationIcp()
   std::cout << "initial guess: " << std::endl << current_transform_mtraix_ << std::endl;
 
   // tf2 broadcaster
-  tf_broadcaster_ = std::make_unique<tf2_ros::TransformBroadcaster>(*this);
+  tf_broadcaster_ = std::make_unique<tf2_ros::TransformBroadcaster>();
 
   sync_.registerCallback(std::bind(
     &MultiLidarCalibrationIcp::callbackLidars, this, std::placeholders::_1,
@@ -54,8 +54,9 @@ MultiLidarCalibrationIcp::~MultiLidarCalibrationIcp()
 {
 }
 
-void MultiLidarCalibrationIcp::callbackLidars(const sensor_msgs::msg::PointCloud2::ConstSharedPtr & point_1,
-    const sensor_msgs::msg::PointCloud2::ConstSharedPtr & point_2)
+void MultiLidarCalibrationIcp::callbackLidars(
+  const sensor_msgs::PointCloud2ConstPtr & point_1,
+  const sensor_msgs::PointCloud2ConstPtr & point_2)
 {
   pcl::PointCloud<pcl::PointXYZI>::Ptr source_pointcloud(new pcl::PointCloud<pcl::PointXYZI>);
   pcl::PointCloud<pcl::PointXYZI>::Ptr target_pointcloud (new pcl::PointCloud<pcl::PointXYZI>);
@@ -87,12 +88,12 @@ void MultiLidarCalibrationIcp::callbackLidars(const sensor_msgs::msg::PointCloud
     Eigen::Matrix3f rotation_matrix = current_transform_mtraix_.block(0, 0, 3, 3);
     Eigen::Vector3f translation_vector = current_transform_mtraix_.block(0, 3, 3, 1);
     std::cout << "This transformation can be replicated using:" << std::endl;
-    std::cout << "ros2 run tf2_ros static_transform_publisher " << translation_vector.transpose()
+    std::cout << "rosrun tf2_ros static_transform_publisher " << translation_vector.transpose()
               << " " << rotation_matrix.eulerAngles(2,1,0).transpose() << " " << point_1->header.frame_id.c_str() 
               << " " << point_2->header.frame_id.c_str() << std::endl;
 
     Eigen::Quaternionf q(rotation_matrix);
-    geometry_msgs::msg::TransformStamped t;
+    geometry_msgs::TransformStamped t;
     t.header.stamp = point_1->header.stamp;
     t.header.frame_id = point_1->header.frame_id;
     t.child_frame_id = point_2->header.frame_id;

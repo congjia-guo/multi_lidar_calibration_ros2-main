@@ -3,14 +3,15 @@
 
 #include <string>
 #include <memory>
+#include <vector>
 
-#include <rclcpp/rclcpp.hpp>
+#include <ros/ros.h>
 #include <message_filters/subscriber.h>
 #include <message_filters/sync_policies/approximate_time.h>
 #include <message_filters/synchronizer.h>
 
-#include <sensor_msgs/msg/point_cloud2.hpp>
-#include <geometry_msgs/msg/transform_stamped.hpp>
+#include <sensor_msgs/PointCloud2.h>
+#include <geometry_msgs/TransformStamped.h>
 
 #include <tf2_ros/transform_broadcaster.h>
 
@@ -47,12 +48,13 @@ struct Param
   double resolution;
 };
 
-class MultiLidarCalibrationNdt: public rclcpp::Node
+class MultiLidarCalibrationNdt
 {
 private:
+  ros::NodeHandle pnh_;
   Param param_;
-  message_filters::Subscriber<sensor_msgs::msg::PointCloud2> pointcloud_source_sub_;
-  message_filters::Subscriber<sensor_msgs::msg::PointCloud2> pointcloud_target_sub_;
+  message_filters::Subscriber<sensor_msgs::PointCloud2> pointcloud_source_sub_;
+  message_filters::Subscriber<sensor_msgs::PointCloud2> pointcloud_target_sub_;
 
   // downsampling filter
   pcl::ApproximateVoxelGrid<pcl::PointXYZI> approximate_voxel_filter_;
@@ -67,7 +69,7 @@ private:
   std::unique_ptr<tf2_ros::TransformBroadcaster> tf_broadcaster_;
 
   typedef message_filters::sync_policies::ApproximateTime<
-    sensor_msgs::msg::PointCloud2, sensor_msgs::msg::PointCloud2>
+    sensor_msgs::PointCloud2, sensor_msgs::PointCloud2>
     SyncPolicy;
   typedef message_filters::Synchronizer<SyncPolicy> SyncExact;
   SyncExact sync_;
@@ -76,12 +78,12 @@ public:
   MultiLidarCalibrationNdt();
   ~MultiLidarCalibrationNdt();
   void callbackLidars(
-    const sensor_msgs::msg::PointCloud2::ConstSharedPtr & point_1,
-    const sensor_msgs::msg::PointCloud2::ConstSharedPtr & point_2);
+    const sensor_msgs::PointCloud2ConstPtr & point_1,
+    const sensor_msgs::PointCloud2ConstPtr & point_2);
 };
 
 
 }
 }
 
-#endif // __MULTI_LIDAR_CALIBRATION_ICP__HPP__ 
+#endif // __MULTI_LIDAR_CALIBRATION_NDT__HPP__

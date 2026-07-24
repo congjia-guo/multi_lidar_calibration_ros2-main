@@ -2,9 +2,8 @@
 
 int main(int argc, char ** argv)
 { 
-  rclcpp::init(argc, argv);
-  auto node = std::make_shared<calibration::multi_lidar_calibration_ndt::MultiLidarCalibrationNdt>();
-  rclcpp::spin(node);
-  rclcpp::shutdown();
+  ros::init(argc, argv, "multi_lidar_calibration_ndt");
+  calibration::multi_lidar_calibration_ndt::MultiLidarCalibrationNdt node;
+  ros::spin();
   return 0;
 }

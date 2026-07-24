@@ -6,18 +6,18 @@
   <arg name="max_coorespondence_distance" default="0.05" />
   <arg name="euclidean_fitness_epsilon" default="0.5" />
   <arg name="ransac_outlier_rejection_threshold" default="1.1" />
-  <arg name="input/source_pointcloud" default="/rs16/points" />
-  <arg name="input/target_pointcloud" default="/rsbp/points" />
+  <arg name="input_source_pointcloud" default="/rs16/points" />
+  <arg name="input_target_pointcloud" default="/rsbp/points" />
 
-  <node pkg="multi_lidar_calibration" name="multi_lidar_calibration_icp_node" exec="multi_lidar_calibration_icp_node" output="screen">
-    <param name="initial_pose" value="$(var initial_pose)"/>
-    <param name="max_iteration" value="$(var max_iteration)"/>
-    <param name="transform_epsilon" value="$(var transform_epsilon)"/>
-    <param name="max_coorespondence_distance" value="$(var max_coorespondence_distance)"/>
-    <param name="euclidean_fitness_epsilon" value="$(var euclidean_fitness_epsilon)" />
-    <param name="ransac_outlier_rejection_threshold" value="$(var ransac_outlier_rejection_threshold)" />
-    <remap from="~/input/source_pointcloud" to="$(var input/source_pointcloud)"/>
-    <remap from="~/input/target_pointcloud" to="$(var input/target_pointcloud)"/>
+  <node pkg="multi_lidar_calibration" name="multi_lidar_calibration_icp_node" type="multi_lidar_calibration_icp_node" output="screen">
+    <rosparam param="initial_pose">$(arg initial_pose)</rosparam>
+    <param name="max_iteration" value="$(arg max_iteration)"/>
+    <param name="transform_epsilon" value="$(arg transform_epsilon)"/>
+    <param name="max_coorespondence_distance" value="$(arg max_coorespondence_distance)"/>
+    <param name="euclidean_fitness_epsilon" value="$(arg euclidean_fitness_epsilon)" />
+    <param name="ransac_outlier_rejection_threshold" value="$(arg ransac_outlier_rejection_threshold)" />
+    <remap from="~input/source_pointcloud" to="$(arg input_source_pointcloud)"/>
+    <remap from="~input/target_pointcloud" to="$(arg input_target_pointcloud)"/>
   </node>
 
 </launch>
